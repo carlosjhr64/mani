@@ -30,7 +30,6 @@ ENV
 EOD_COLUMNS
 EPIPE
 EPSILON
-ERB
 EX_CANTCREAT
 EX_CODES
 EX_CONFIG
@@ -61,7 +60,6 @@ FORECASTS_USAGE
 FORMATS
 File
 FileUtils
-Find
 Float
 ForecastCandle
 ForecastSpread
@@ -117,7 +115,6 @@ Plot
 PlotSeries
 Portfolio
 PortfolioBand
-Prism
 Queue
 RBON
 RECORD_BYTES
@@ -125,7 +122,6 @@ ROOT
 Random
 Range
 Rational
-RbConfig
 Regexp
 Registry
 Ruby33
@@ -149,7 +145,6 @@ Samples
 Scale
 ScriptError
 Set
-Shellwords
 SignalEntry
 SignalFilters
 SignalFormat

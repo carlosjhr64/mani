@@ -2,19 +2,13 @@
 
 ## Standard libraries:
 require 'English'
-require 'tmpdir'
-autoload :CSV,        'csv'
-autoload :Date,       'date'
-autoload :Digest,     'digest'
-autoload :ERB,        'erb'
-autoload :Etc,        'etc'
-autoload :FileUtils,  'fileutils'
-autoload :Find,       'find'
-autoload :JSON,       'json'
-autoload :Prism,      'prism'
-autoload :RbConfig,   'rbconfig'
-autoload :Shellwords, 'shellwords'
-autoload :Zlib,       'zlib'
+autoload :CSV,       'csv'
+autoload :Date,      'date'
+autoload :Digest,    'digest'
+autoload :Etc,       'etc'
+autoload :FileUtils, 'fileutils'
+autoload :JSON,      'json'
+autoload :Zlib,      'zlib'
 
 ## Third-party gems:
 require 'colorize'
