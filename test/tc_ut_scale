@@ -1,0 +1,56 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/scale'
+
+# Unit tests for Mani::Scale.
+class TestScale < Test::Unit::TestCase
+  include TestModule
+
+  def sample_features
+    {
+      dv20: (1..20).map { it * 100.0 },
+      dh20: (1..20).map { 100.0 + it },
+      dl20: (1..20).map { 90.0 + it },
+      do5: (1..5).map { 95.0 + it },
+      dc5: (1..5).map { 96.0 + it },
+      mma: [98.0, 99.0, 100.0, 101.0, 102.0, 103.0]
+    }
+  end
+
+  def test_log_zscore_and_unscale_round_trip
+    ref = [100.0, 110.0, 120.0, 130.0]
+    vals = [105.0, 125.0]
+    scaled = Mani::Scale.log_zscore(vals, ref)
+    restored = Mani::Scale.unscale(scaled, ref)
+    vals.zip(restored).each do |expected, actual|
+      assert_in_delta expected, actual, 1e-10
+    end
+  end
+
+  def test_values_lengths_with_and_without_wkhl
+    feats = sample_features
+    assert_equal 76, Mani::Scale.new(feats).values.size
+    assert_equal 78, Mani::Scale.new(feats, wkhl: [125.0, 95.0]).values.size
+  end
+
+  def test_validation_rejects_wrong_lengths
+    bad = sample_features.merge(do5: [1.0, 2.0])
+    assert_raise(ArgumentError) { Mani::Scale.new(bad) }
+    assert_raise(ArgumentError) { Mani::Scale.new(sample_features, wkhl: [1.0]) }
+  end
+
+  def test_constant_reference_does_not_produce_nan
+    # Bug hunt: constant reference has std == 0.0 -> 0.0 / 0.0 produces NaN.
+    scaled = Mani::Scale.log_zscore([100.0, 100.0], [100.0, 100.0, 100.0])
+    assert scaled.all?(&:finite?),
+           "Expected finite scaled values, got #{scaled.inspect}"
+  end
+
+  def test_non_positive_input_raises_argument_error
+    # Bug hunt: Math.log(0.0) returns -Infinity instead of ArgumentError.
+    assert_raise(ArgumentError) { Mani::Scale.to_logs([10.0, 0.0, 20.0]) }
+  end
+end

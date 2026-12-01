@@ -1,0 +1,84 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/linear_regression'
+
+# Unit tests for Mani::LinearRegression.
+class TestLinearRegression < Test::Unit::TestCase
+  include TestModule
+
+  def test_perfect_line_fit
+    reg = Mani::LinearRegression.new([1, 2, 3, 4], [3, 5, 7, 9])
+    assert_equal 4, reg.count
+    assert_in_delta 2.0, reg.slope, 1e-12
+    assert_in_delta 1.0, reg.intercept, 1e-12
+    assert_in_delta 11.0, reg.predict(5), 1e-12
+  end
+
+  def test_perfect_line_stats
+    reg = Mani::LinearRegression.new([1, 2, 3, 4], [3, 5, 7, 9])
+    assert_in_delta 0.0, reg.sse, 1e-12
+    assert_in_delta 20.0, reg.sst, 1e-12
+    assert_in_delta 20.0, reg.ssr, 1e-12
+    assert_in_delta 1.0, reg.pearson, 1e-12
+    assert_in_delta 1.0, reg.r_squared, 1e-12
+    assert_in_delta 0.0, reg.variance, 1e-12
+    assert_in_delta 0.0, reg.standard_deviation, 1e-12
+  end
+
+  def test_noisy_data_identities
+    xs = [1, 2, 3, 4, 5]
+    ys = [2.1, 3.9, 6.2, 7.8, 10.1]
+    reg = Mani::LinearRegression.new(xs, ys)
+    assert_in_delta reg.sst, reg.ssr + reg.sse, 1e-12
+    assert_in_delta reg.ssr / reg.sst, reg.r_squared, 1e-12
+    assert_in_delta Math.sqrt(reg.variance), reg.standard_deviation, 1e-12
+  end
+
+  def test_constant_y_returns_zero_correlation
+    reg = Mani::LinearRegression.new([1, 2, 3], [5, 5, 5])
+    assert_equal 0.0, reg.slope
+    assert_equal 5.0, reg.intercept
+    assert_equal 0.0, reg.pearson
+    assert_equal 0.0, reg.r_squared
+  end
+
+  def test_negative_correlation
+    reg = Mani::LinearRegression.new([1, 2, 3], [6, 4, 2])
+    assert_in_delta(-2.0, reg.slope, 1e-12)
+    assert_in_delta(-1.0, reg.pearson, 1e-12)
+    assert_in_delta 1.0, reg.r_squared, 1e-12
+  end
+
+  def test_input_arrays_are_frozen_copies
+    xs = [1, 2, 3]
+    ys = [2, 4, 6]
+    reg = Mani::LinearRegression.new(xs, ys)
+    xs << 99
+    assert_equal 3, reg.count
+    assert_predicate reg.x_values, :frozen?
+    assert_predicate reg.y_values, :frozen?
+  end
+
+  def test_validation_guards
+    assert_raise(ArgumentError) { Mani::LinearRegression.new([1], [1]) }
+    assert_raise(ArgumentError) { Mani::LinearRegression.new([1, 2], [1]) }
+    assert_raise(ArgumentError) { Mani::LinearRegression.new([2, 2], [1, 3]) }
+    assert_raise(ArgumentError) { Mani::LinearRegression.new([1, Float::NAN], [1, 2]) }
+    assert_raise(ArgumentError) { Mani::LinearRegression.new([1, 2], [1, Float::INFINITY]) }
+  end
+
+  def test_predict_rejects_non_finite
+    reg = Mani::LinearRegression.new([1, 2], [3, 5])
+    assert_raise(ArgumentError) { reg.predict(Float::NAN) }
+    assert_raise(ArgumentError) { reg.predict(Float::INFINITY) }
+  end
+
+  def test_variance_requires_three_points
+    reg = Mani::LinearRegression.new([1, 2], [3, 5])
+    assert_raise(ArgumentError) { reg.variance }
+    assert_raise(ArgumentError) { reg.standard_deviation }
+  end
+end

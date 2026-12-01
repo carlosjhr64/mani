@@ -1,0 +1,56 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/thread_pool'
+
+# Unit tests for Mani::ThreadPool.
+class TestThreadPool < Test::Unit::TestCase
+  include TestModule
+
+  def test_default_workers_is_positive_integer
+    workers = Mani::ThreadPool.default_workers
+    assert_kind_of Integer, workers
+    assert_operator workers, :>=, 1
+  end
+
+  def test_reject_returns_failed_items
+    pool = Mani::ThreadPool.new(workers: 4)
+    failed = pool.reject((1..20).to_a, &:even?)
+    assert_equal (1..20).select(&:odd?), failed.sort
+  end
+
+  def test_stream_processes_all_items
+    pool = Mani::ThreadPool.new(workers: 4)
+    mutex = Mutex.new
+    results = []
+    worker = ->(item) { mutex.synchronize { results << (item * 2) } }
+    pool.stream(worker) { |queue| (1..10).each { queue << it } }
+    assert_equal (1..10).map { it * 2 }, results.sort
+  end
+
+  def test_stream_closes_and_joins_on_producer_error
+    pool = Mani::ThreadPool.new(workers: 2)
+    seen = []
+    mutex = Mutex.new
+    assert_raise(RuntimeError) do
+      pool.stream(->(val) { mutex.synchronize { seen << val } }) do |queue|
+        queue << :first
+        raise 'boom'
+      end
+    end
+    assert_equal [:first], seen
+  end
+
+  def test_reject_handles_false_item
+    # Bug hunt: `while (item = queue.pop)` terminates early when item is false.
+    pool = Mani::ThreadPool.new(workers: 1)
+    processed = []
+    pool.reject([1, false, 2]) do |item|
+      processed << item
+      true
+    end
+    assert_equal [1, false, 2], processed
+  end
+end

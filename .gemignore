@@ -1,0 +1,17 @@
+^(
+  (\.(?!version$)) | # Exclude all dot files except .version
+  (bin/bootstrap)  | # Executables not to be packaged
+  (bin/maint)      |
+  (data/PAIRS\.)   | # Exclude local binary training pairs store
+  (examples/)      | # Exclude Git page demos:
+  (img/)           |
+  (\w+\.gemspec)   | # Exclude development and repo maintance files:
+  (Gemfile)        |
+  (History\.)      |
+  (sig/)           |
+  (test/)          |
+  (tmp/)           |
+  (TODO\.)         |
+  (cucumber\.)     | ## Cucumber files:
+  (features/)
+)

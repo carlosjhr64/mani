@@ -1,0 +1,40 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'help_parser'
+require 'mani'
+
+HelpParser.integer(:limit, :ticks, :years)
+HelpParser.float(:dividend, :precision, :mult, :spot, :spread)
+HelpParser.split(:levels, sep: ',', map: :to_f) # floats
+
+Mani::Run.new(HelpParser[Mani::VERSION, <<~HELP])
+  ## mani ##
+  Usage:
+    mani [<task=WORD> [<args>+]] [:options+]
+  Options:
+    -h --help
+    -v --version
+    -a --all
+    --clean
+    --color=WORD
+    --detailed
+    --dividend=DECIMAL
+    -f --force
+    --format=WORD
+    --precision=DECIMAL
+    --levels=DECIMALS
+    --limit=INTEGER
+    --mult=DECIMAL
+    --spot=DECIMAL
+    --spread=DECIMAL
+    --sweet
+    --ticks=INTEGER
+    --years=INTEGER
+    --png
+  Types:
+    WORD      /\\A[\\w-]+\\z/
+    DECIMAL   /\\A\\d+(\\.\\d+)?\\z/
+    DECIMALS  /\\A\\d+(\\.\\d+)?(,\\d+(\\.\\d+)?)*\\z/
+    INTEGER   /\\A[1-9]\\d*\\z/
+HELP

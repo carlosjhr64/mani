@@ -1,0 +1,51 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'zlib'
+require 'fileutils'
+
+# Dictionary Test uses Trigram-Based Spelling to detect non-standard words,
+# asserting that any unrecognized terms match the .dictionary whitelist.
+class TestDictionary < Test::Unit::TestCase
+  FILES = ['README.md', *Dir.glob('bin/*'), *Dir.glob('lib/**/*.rb')].freeze
+  VALID = Zlib::GzipReader.open('test/cons.gz') { it.readlines.to_set(&:strip) }
+
+  def test_dictionary
+    FileUtils.mkdir_p('tmp')
+    unrecognized = words_from_files.select { unrecognized?(it) }.sort
+    File.open('tmp/.dictionary', 'w') { it.puts unrecognized }
+    diff = diff_output('.dictionary', 'tmp/.dictionary')
+    assert_empty(diff, "#{'Dictionary changed:'.colorize(:blue)}\n#{diff}")
+  end
+
+  private
+
+  ### Trigram-Based Spelling ###
+  # Note that `.all?` is true if not iterated.
+  # If word.length<3, the word is assumed good.
+  def unrecognized?(word)
+    !word.chars.each_cons(3).all? { VALID.include? it.join }
+  end
+
+  def words_from_files
+    FILES.flat_map do |path|
+      next [] unless File.file?(path)
+
+      extract_words(File.read(path))
+    end.uniq
+  end
+
+  # Extracts normalized words from code and documentation text:
+  # 1. Splits camelCase and PascalCase into separate words.
+  # 2. Scans for alphabetical tokens, optionally prefixed with backslash.
+  # 3. Strips escape prefixes (e.g. hex escapes).
+  # 4. Discards empty tokens and downcases to lowercase words.
+  def extract_words(text)
+    text.gsub(/([a-z])([A-Z])/, '\1 \2')
+        .scan(/\\?[a-zA-Z]+/)
+        .map { it.start_with?('\\') ? it[2..] : it }
+        .reject(&:empty?)
+        .map(&:downcase)
+  end
+end

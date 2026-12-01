@@ -1,0 +1,128 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'tmpdir'
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/registry'
+
+# Unit tests for Mani::Registry.
+class TestRegistry < Test::Unit::TestCase
+  include TestModule
+
+  Options = Data.define(:force)
+  StubGetter = Data.define(:names) do
+    def meta(symbol)
+      names.fetch(symbol) { raise "DATAERR: Unknown ticker '#{symbol}'" }
+    end
+  end
+
+  SAMPLE = RBON.dump({
+                       aapl: { amount: 0, name: 'Apple', update?: false },
+                       wmt: { amount: 10, name: 'Walmart', update?: true }
+                     }).freeze
+
+  def with_env
+    Dir.mktmpdir do |dir|
+      path  = File.join(dir, 'SYMBOLS.rbon')
+      cache = File.join(dir, 'cache')
+      File.write(path, SAMPLE)
+      %w[aapl wmt].each { FileUtils.mkdir_p(File.join(cache, it)) }
+      yield path, cache
+    end
+  end
+
+  def test_add_fetches_name_and_keeps_keys_sorted
+    getter = StubGetter.new({ 'nvda' => 'NVIDIA Corp' })
+    with_env do |path, cache|
+      label = Mani::Registry.new(path:, cache:, getter:).add('nvda')
+      assert_equal 'NVIDIA Corp', label
+      data = RBON.load(File.read(path))
+      assert_equal %i[aapl nvda wmt], data.keys
+      assert_equal({ amount: 0, name: 'NVIDIA Corp', update?: false },
+                   data[:nvda])
+    end
+  end
+
+  def test_add_validates_and_allows_name_override
+    getter = StubGetter.new({ 'nvda' => 'NVIDIA Corp' })
+    with_env do |path, cache|
+      reg = Mani::Registry.new(path:, cache:, getter:)
+      assert_equal 'NVIDIA', reg.add('nvda', name: 'NVIDIA')
+      assert_equal 'NVIDIA', RBON.load(File.read(path))[:nvda][:name]
+    end
+  end
+
+  def test_add_rejects_existing_and_unknown_tickers
+    getter = StubGetter.new({ 'aapl' => 'Apple Inc.' })
+    with_env do |path, cache|
+      reg = Mani::Registry.new(path:, cache:, getter:)
+      err = assert_raise(RuntimeError) { reg.add('aapl') }
+      assert_match(/STOP: Symbol 'aapl' already exists/, err.message)
+      err = assert_raise(RuntimeError) { reg.add('zzzz') }
+      assert_match(/DATAERR: Unknown ticker 'zzzz'/, err.message)
+    end
+  end
+
+  def test_delete_removes_entry_and_cache_dir
+    with_env do |path, cache|
+      reg = Mani::Registry.new(path:, cache:)
+      assert_equal 'Apple', reg.delete('aapl', Options.new(false))
+      refute RBON.load(File.read(path)).key?(:aapl)
+      refute Dir.exist?(File.join(cache, 'aapl'))
+    end
+  end
+
+  def test_delete_guards_held_symbol
+    with_env do |path, cache|
+      reg = Mani::Registry.new(path:, cache:)
+      err = assert_raise(RuntimeError) { reg.delete('wmt', Options.new(false)) }
+      assert_match(/STOP: 'wmt' has amount 10/, err.message)
+      assert_equal 'Walmart', reg.delete('wmt', Options.new(true))
+      refute Dir.exist?(File.join(cache, 'wmt'))
+    end
+  end
+
+  def test_delete_rejects_unknown_symbol_with_stop
+    with_env do |path, cache|
+      reg = Mani::Registry.new(path:, cache:)
+      err = assert_raise(RuntimeError) do
+        reg.delete('zzzz', Options.new(false))
+      end
+      assert_match(/STOP: Unknown symbol 'zzzz'/, err.message)
+    end
+  end
+end
+
+# Toggle unit tests for Mani::Registry.
+class TestRegistryToggle < Test::Unit::TestCase
+  include TestModule
+
+  def with_file
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, 'SYMBOLS.rbon')
+      File.write(path, TestRegistry::SAMPLE)
+      yield path
+    end
+  end
+
+  def test_toggle_flips_update_flag
+    with_file do |path|
+      reg = Mani::Registry.new(path:)
+      assert_equal true, reg.toggle('aapl', limit: 2)
+      assert RBON.load(File.read(path))[:aapl][:update?]
+      assert_equal false, reg.toggle('aapl', limit: 2)
+      refute RBON.load(File.read(path))[:aapl][:update?]
+    end
+  end
+
+  def test_toggle_enforces_active_limit_and_unknown_symbol
+    with_file do |path|
+      reg = Mani::Registry.new(path:)
+      err = assert_raise(RuntimeError) { reg.toggle('aapl', limit: 1) }
+      assert_match(/STOP: Would exceed list limit of 1 symbols/, err.message)
+      err = assert_raise(RuntimeError) { reg.toggle('zzzz') }
+      assert_match(/STOP: Unknown symbol 'zzzz'/, err.message)
+    end
+  end
+end

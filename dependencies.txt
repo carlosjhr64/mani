@@ -1,0 +1,42 @@
+## runtime ##
+colorize     1.1.0
+csv          3.3.5
+help_parser  9.0.240926
+neuronet     9.0.251116
+rbon         0.2.221217
+web_api      2.0.221220
+## development ##
+colora       1.0.250401
+colorize     1.1.0
+cucumber     12.0.1
+irbtools     4.2.0
+parser       3.3.13
+reek         6.6.0
+ripper-tags  1.0.2
+rubocop      1.92.2
+test-unit    3.7.8
+## system-run ##
+apt-get      2.6
+dpkg-query   1.21
+fish         4.9
+gnuplot      5.4
+rbenv        1.3
+ruby         4.0
+sudo         1.9
+tput         6.4
+uname        9.1
+## system-dev ##
+agy          1.5
+clear        6.4
+colora       1.0
+cucumber     12.0
+diff         3.8
+git          2.39
+ncal         2019
+reek         6.6
+ripper-tags  1.0
+rubocop      1.92
+ruby         4.0
+ruby-parse   3.3
+tmux         3.3
+wile         0.8

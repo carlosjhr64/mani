@@ -1,0 +1,30 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/get'
+require_relative '../lib/mani/autoloads/linear_regression'
+require_relative '../lib/mani/autoloads/stats'
+
+# Unit tests for Mani::Stats.
+class TestStats < Test::Unit::TestCase
+  include TestModule
+
+  def test_stats_for_spy_returns_finite_metrics
+    metrics = Mani::Stats.for(:spy, years: 4)
+    assert_operator metrics.close, :>, 0.0
+    assert_operator metrics.sigma, :>, 0.0
+    assert_in_delta (metrics.pearson**2) / 100.0, metrics.r_squared, 1e-10
+    assert metrics.to_h.values.all?(&:finite?)
+  end
+
+  def test_zero_sigma_raises_instead_of_infinity
+    reg = Mani::LinearRegression.new([0.0, 1.0, 2.0], [1.0, 2.0, 3.0])
+    stats = Mani::Stats.new(:spy)
+    err = assert_raise(RuntimeError) do
+      stats.send(:build_metrics, reg, 100.0, 1.0)
+    end
+    assert_includes err.message, 'DATAERR:'
+  end
+end

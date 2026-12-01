@@ -1,0 +1,128 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+
+README      = 'README.md'
+ROCKET      = /\s*#=>\s*/
+MATCH       = /\s*#~>\s*/
+DECLARATION = /\s*#!>\s*/
+BINDING     = binding
+
+# README.md validations
+class TestReadmeRocketCheck < Test::Unit::TestCase
+  def test_readme_rocket_check
+    return unless File.exist? README
+
+    step_thru_readme do |expected, actual, message|
+      if expected.is_a?(Regexp)
+        assert_match(expected, actual, message)
+      else
+        assert_equal(expected, actual, message)
+      end
+    end
+  rescue ScriptError, StandardError => e
+    flunk e.message.red
+  end
+
+  private
+
+  def init
+    @lines = File.readlines(README)
+    @ruby = false
+    @script = String.new
+    @line_number = 0
+    @line = nil
+    @actual = nil
+    @expected = nil
+  end
+
+  def step_thru_readme
+    init
+    step_thru_script do
+      yield(@expected, @actual, "#{@line_number}: #{@line}")
+    end
+    completes_successfully unless @script.empty?
+  end
+
+  def completes_successfully
+    BINDING.eval(@script)
+  rescue ScriptError, StandardError => e
+    flunk "#{@line_number}: #{e.message}".red
+  ensure
+    @script.clear
+  end
+
+  def ruby_code?
+    case @line
+    when /^```ruby\b/
+      @ruby = true
+      return false
+    when /^```\s*$/
+      completes_successfully unless @script.empty?
+      @ruby = false
+    end
+    @ruby
+  end
+
+  def declaration_break?
+    if DECLARATION.match? @line
+      declaration = @line.split(DECLARATION, 2).last.chomp
+      puts "Rocket line number #{@line_number}:".colorize(:yellow)
+      puts declaration.colorize(:yellow)
+      return true if /^TODO/.match? declaration
+    end
+    false
+  end
+
+  def step_thru_script
+    while (@line = @lines.shift)
+      @line_number += 1
+      next unless ruby_code?
+      break if declaration_break?
+      next unless script_ready?
+
+      eval_script
+      reset_expected_actual
+      yield
+    end
+  end
+
+  def script_ready?
+    @script << @line unless @line.match?(/^\s*#/)
+    ROCKET.match?(@line) || MATCH.match?(@line)
+  end
+
+  def eval_script
+    @actual = BINDING.eval(@script)
+  rescue ScriptError, StandardError => e
+    @actual = e.message.red
+  ensure
+    @script.clear
+  end
+
+  def reset_expected_actual
+    reset_expected
+    reset_actual
+  end
+
+  def reset_expected
+    case @line
+    when ROCKET
+      @expected = @line.split(ROCKET, 2).last.chomp
+    when MATCH
+      @expected = Regexp.new @line.split(MATCH, 2).last.chomp
+    end
+  end
+
+  def reset_actual(str = @actual.to_s.uncolorize)
+    ins = @actual.inspect
+    fallback = @actual.is_a?(String) ? str : ins
+    @actual = case @expected
+              when Regexp then @expected.match?(str) ? str : fallback
+              when str then str
+              when ins then ins
+              else fallback
+              end
+  end
+end

@@ -1,0 +1,110 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'tmpdir'
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/trade'
+
+# Unit tests for Mani::Trade.
+class TestTrade < Test::Unit::TestCase
+  include TestModule
+
+  Options = Data.define(:force)
+
+  def with_symbols_file(content = sample_rbon)
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, 'SYMBOLS.rbon')
+      File.write(path, content)
+      yield path
+    end
+  end
+
+  def sample_rbon
+    <<~RBON
+      {
+        aapl: {
+          amount: 0,
+          name: "Apple",
+          update?: false
+        },
+        btcusd: {
+          amount: 0.1,
+          name: "Bitcoin",
+          update?: true
+        },
+        wmt: {
+          amount: 10,
+          name: "Walmart",
+          update?: true
+        }
+      }
+    RBON
+  end
+
+  def test_buy_increments_integer_amount
+    with_symbols_file do |path|
+      before, after = Mani::Trade.new('wmt', Rational('5'), Options.new(false),
+                                      path:).apply
+      assert_equal [10, 15], [before, after]
+      assert_kind_of Integer, after
+      assert_equal 15, RBON.load(File.read(path))[:wmt][:amount]
+    end
+  end
+
+  def test_buy_avoids_float_drift
+    with_symbols_file do |path|
+      before, after = Mani::Trade.new('btcusd', Rational('0.2'),
+                                      Options.new(false), path:).apply
+      assert_equal [0.1, 0.3], [before, after]
+      assert_equal 0.3, RBON.load(File.read(path))[:btcusd][:amount]
+    end
+  end
+
+  def test_sell_decrements_to_zero
+    with_symbols_file do |path|
+      before, after = Mani::Trade.new('wmt', Rational('-10'),
+                                      Options.new(false), path:).apply
+      assert_equal [10, 0], [before, after]
+      assert_kind_of Integer, after
+    end
+  end
+
+  def test_sell_rejects_negative_total
+    with_symbols_file do |path|
+      err = assert_raise(RuntimeError) do
+        Mani::Trade.new('wmt', Rational('-11'), Options.new(false), path:).apply
+      end
+      assert_match(/DATAERR: Negative amount/, err.message)
+      assert_equal 10, RBON.load(File.read(path))[:wmt][:amount]
+    end
+  end
+
+  def test_rejects_unmaintained_without_force
+    with_symbols_file do |path|
+      err = assert_raise(RuntimeError) do
+        Mani::Trade.new('aapl', Rational('3'), Options.new(false), path:).apply
+      end
+      assert_match(/STOP: 'aapl' has update\?: false/, err.message)
+      assert_equal 0, RBON.load(File.read(path))[:aapl][:amount]
+    end
+  end
+
+  def test_allows_unmaintained_with_force
+    with_symbols_file do |path|
+      before, after = Mani::Trade.new('aapl', Rational('3'), Options.new(true),
+                                      path:).apply
+      assert_equal [0, 3], [before, after]
+      assert_equal 3, RBON.load(File.read(path))[:aapl][:amount]
+    end
+  end
+
+  def test_rejects_unknown_symbol
+    with_symbols_file do |path|
+      err = assert_raise(RuntimeError) do
+        Mani::Trade.new('zzzz', Rational('1'), Options.new(false), path:).apply
+      end
+      assert_match(/NOINPUT: Unknown symbol 'zzzz'/, err.message)
+    end
+  end
+end

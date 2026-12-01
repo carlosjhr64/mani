@@ -1,0 +1,36 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/scale'
+require_relative '../lib/mani/autoloads/samples'
+
+# Unit tests for Mani::Samples.
+class TestSamples < Test::Unit::TestCase
+  include TestModule
+
+  def test_future_wkhl_computes_forward_window_extremes
+    rows = [
+      %w[2026-01-01 10 12 9 11 100],
+      %w[2026-01-02 11 15 10 14 100],
+      %w[2026-01-03 14 14 8 12 100],
+      %w[2026-01-04 12 13 11 12 100]
+    ]
+    wkhl = Mani::Samples.future_wkhl(rows, 2)
+    assert_equal({ '2026-01-01' => [15.0, 8.0],
+                   '2026-01-02' => [14.0, 8.0] }, wkhl)
+  end
+
+  def test_samples_for_spy_and_to_pair_dimensions
+    samples = Mani::Samples.for('spy')
+    refute_empty samples
+    sample = samples.last
+    assert_equal 76, sample.input.size
+    assert_equal 2, sample.actual_logs.size
+    input, output = sample.to_pair
+    assert_equal sample.input, input
+    assert_equal 2, output.size
+    assert output.all?(&:finite?)
+  end
+end

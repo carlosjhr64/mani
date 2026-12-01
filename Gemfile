@@ -1,0 +1,17 @@
+source 'https://rubygems.org'
+## runtime ##
+gem 'colorize'
+gem 'csv'
+gem 'help_parser'
+gem 'neuronet'
+gem 'rbon'
+gem 'web_api'
+## development ##
+gem 'colora'
+gem 'cucumber'
+gem 'irbtools'
+gem 'parser'
+gem 'reek'
+gem 'ripper-tags'
+gem 'rubocop'
+gem 'test-unit'

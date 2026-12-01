@@ -1,0 +1,96 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/pairs'
+
+# Unit tests for Mani::Pairs.
+class TestPairs < Test::Unit::TestCase
+  include TestModule
+
+  def make_pair(seed)
+    [Array.new(76) { seed + (it * 0.01) }, [seed + 1.0, seed - 1.0]]
+  end
+
+  def with_store
+    Dir.mktmpdir do |dir|
+      vp = File.join(dir, 'PAIRS.dat')
+      ip = File.join(dir, 'PAIRS.idx')
+      Mani::Pairs.open(values_path: vp, index_path: ip) { yield it, vp, ip }
+    end
+  end
+
+  def test_append_and_dedup
+    p1 = make_pair(1.0)
+    p2 = make_pair(2.0)
+    with_store do |store|
+      assert_equal 0, store.size
+      assert_nil store.sample
+      assert_equal 2, store.append([p1, p2, p1])
+      assert_equal 0, store.append([p2])
+      assert_equal 2, store.size
+    end
+  end
+
+  def test_random_access_and_each
+    p1 = make_pair(1.0)
+    p2 = make_pair(2.0)
+    with_store do |store|
+      store.append([p1, p2])
+      assert_equal p1, store[0]
+      assert_equal p2, store[-1]
+      assert_equal [p1, p2], store.each.to_a
+      store.verify
+    end
+  end
+
+  def test_negative_zero_deduplicates_with_positive_zero
+    p1 = [Array.new(76, 0.0), [0.0, -0.0]]
+    p2 = [Array.new(76, -0.0), [-0.0, 0.0]]
+    with_store do |store|
+      assert_equal 1, store.append([p1, p2])
+    end
+  end
+
+  def test_index_bounds_and_sample
+    p1 = make_pair(1.0)
+    with_store do |store|
+      assert_raise(IndexError) { store[0] }
+      store.append([p1])
+      assert_raise(IndexError) { store[1] }
+      assert_raise(IndexError) { store[-2] }
+      assert_equal p1, store.sample
+      assert_equal [p1, p1, p1], store.sample(3)
+    end
+  end
+
+  def test_verify_detects_truncation_and_mismatch
+    p1 = make_pair(1.0)
+    with_store do |store, vp, ip|
+      store.append([p1])
+      File.write(vp, 'x', mode: 'ab')
+      assert_raise(RuntimeError) { store.verify }
+      File.truncate(vp, 624)
+      File.write(ip, 'x' * 32, mode: 'ab')
+      assert_raise(RuntimeError) { store.verify }
+    end
+  end
+
+  def test_rejects_non_finite_floats
+    # Bug hunt: PairCodec.pack silently packs NaN/Infinity into PAIRS.dat.
+    bad = [Array.new(76, Float::NAN), [1.0, -1.0]]
+    with_store do |store|
+      assert_raise(ArgumentError) { store.append([bad]) }
+    end
+  end
+
+  def test_each_with_offset_and_limit
+    items = (1..5).map { make_pair(it.to_f) }
+    with_store do |store|
+      store.append(items)
+      assert_equal items[1, 3], store.each(offset: 1, limit: 3).to_a
+      assert_equal items[3, 2], store.each(offset: 3, limit: 10).to_a
+    end
+  end
+end

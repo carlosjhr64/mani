@@ -1,0 +1,83 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/get'
+
+# Unit tests for Mani::Get and its Tiingo response parsing.
+class TestGet < Test::Unit::TestCase
+  include TestModule
+
+  EOD_HEADER = %w[
+    date adjOpen adjHigh adjLow adjClose adjVolume divCash splitFactor
+  ].freeze
+
+  StubApi = Struct.new(:eod_rows, :crypto_resp) do
+    def daily(*) = eod_rows
+    def crypto(*) = crypto_resp
+  end
+
+  def test_history_eod_extracts_prices_and_dividends
+    rows = [EOD_HEADER,
+            %w[2026-01-02 100.123 105.5 99.0 104.25 12345 0.0 1.0],
+            %w[2026-01-03 104.0 106.0 103.0 105.0 23456 1.25 1.0],
+            %w[2026-01-04 52.0 54.0 51.0 53.0 40000 0.0 2.0]]
+    hist, divs = Mani::Get.new(api: StubApi.new(rows, nil)).history('aapl')
+    assert_equal 'Date,Open,High,Low,Close,Volume', hist.first
+    assert_equal '2026-01-02,100.12,105.5,99.0,104.25,12345', hist[1]
+    assert_equal ['Date,Dividend,Split', '2026-01-03,1.25,1.0',
+                  '2026-01-04,0.0,2.0'], divs
+  end
+
+  def test_history_crypto_formats_entries
+    resp = [{ 'priceData' => [{ 'date' => '2026-01-02T00:00:00Z',
+                                'open' => 50_000.1, 'high' => 51_000.2,
+                                'low' => 49_000.3, 'close' => 50_500.4,
+                                'volume' => 123.6 }] }]
+    get = Mani::Get.new(api: StubApi.new(nil, resp))
+    hist, divs = get.history('btcusd')
+    assert_equal ['Date,Open,High,Low,Close,Volume',
+                  '2026-01-02,50000.1,51000.2,49000.3,50500.4,124'], hist
+    assert_equal ['Date,Dividend,Split'], divs
+  end
+
+  def test_malformed_eod_raises_dataerr
+    bad = [EOD_HEADER, %w[2026-01-02 -5.0 10.0 1.0 5.0 100 0.0 1.0]]
+    get = Mani::Get.new(api: StubApi.new(bad, nil))
+    err = assert_raise(RuntimeError) { get.history('aapl') }
+    assert_includes err.message, 'DATAERR:'
+  end
+
+  def test_infinity_price_raises_dataerr
+    # Bug hunt: Float::INFINITY.round(2) returns Infinity (passes positive?),
+    # writing "Infinity" into history.csv instead of raising DATAERR.
+    resp = [{ 'priceData' => [{ 'date' => '2026-01-02T00:00:00Z',
+                                'open' => Float::INFINITY, 'high' => 10.0,
+                                'low' => 1.0, 'close' => 5.0,
+                                'volume' => 100.0 }] }]
+    get = Mani::Get.new(api: StubApi.new(nil, resp))
+    err = assert_raise(RuntimeError) { get.history('btcusd') }
+    assert_includes err.message, 'DATAERR:'
+  end
+
+  def test_meta_returns_name_for_eod_and_crypto
+    eod = Mani::Get.new(api: StubApi.new({ 'name' => 'Apple Inc.' }, nil))
+    assert_equal 'Apple Inc.', eod.meta('aapl')
+
+    crypto = Mani::Get.new(api: StubApi.new(nil, [{ 'name' => 'Bitcoin' }]))
+    assert_equal 'Bitcoin', crypto.meta('btcusd')
+  end
+
+  def test_meta_raises_dataerr_on_unknown_ticker
+    bad = Mani::Get.new(api: StubApi.new({ 'detail' => 'Not found' }, nil))
+    err = assert_raise(RuntimeError) { bad.meta('zzzz') }
+    assert_includes err.message, 'DATAERR: Not found'
+  end
+
+  def test_last_and_dividend_for_cached_spy
+    get = Mani::Get.new
+    assert_operator get.last(:spy), :>, 0.0
+    assert_operator get.dividend(:spy), :>=, 0.0
+  end
+end

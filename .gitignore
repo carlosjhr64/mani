@@ -1,0 +1,14 @@
+/TODO.*
+*.swp
+/pkg/*.gem
+/tags
+tmp/*
+!tmp/README.md
+/.git-backup-*
+/.solargraph.yml
+/cache
+/.cache/*
+/config
+/.config
+/data/PAIRS.*
+/dump

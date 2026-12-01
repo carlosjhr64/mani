@@ -1,0 +1,64 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'stringio'
+require 'tmpdir'
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/autoloads/network'
+
+# Unit tests for Mani::Network.
+class TestNetwork < Test::Unit::TestCase
+  include TestModule
+
+  def test_paths_are_numerically_sorted
+    paths = Mani::Network.paths
+    refute_empty paths
+    nums = paths.map { File.basename(it)[/\A\d+/].to_i }
+    assert_equal nums.sort, nums
+    assert_equal paths.first, Mani::Network.path_for(nums.first)
+    assert_nil Mani::Network.path_for(999_999)
+  end
+
+  def test_load_numbered_respects_limit
+    loaded = Mani::Network.load_numbered(limit: 1)
+    assert_equal 1, loaded.size
+    num, ffn = loaded.first
+    assert_equal 1, num
+    assert_kind_of Neuronet::MLP, ffn
+  end
+
+  def test_verify_accepts_valid_and_rejects_corrupted
+    Dir.mktmpdir do |dir|
+      good = File.join(dir, '01-b94d27b9934d3e08.ffn')
+      File.write(good, 'hello world')
+      assert Mani::Network.verify(good)
+
+      bad = File.join(dir, '02-0000000000000000.ffn')
+      File.write(bad, 'hello world')
+      err = assert_raise(RuntimeError) { Mani::Network.verify(bad) }
+      assert_match(/DATAERR: Checksum mismatch/, err.message)
+    end
+  end
+
+  def test_verify_accepts_gzipped
+    Dir.mktmpdir do |dir|
+      raw = File.join(dir, '01-b94d27b9934d3e08.ffn')
+      gz  = File.join(dir, '01-b94d27b9934d3e08.ffn.gz')
+      File.write(raw, 'hello world')
+      Mani::Network.write_gz(raw, gz)
+      assert Mani::Network.verify(gz)
+    end
+  end
+
+  def test_read_sizes_skips_comments
+    io = StringIO.new("# comment\n# another\n3 76 16 2\n")
+    assert_equal [76, 16, 2], Mani::Network.read_sizes(io)
+  end
+
+  def test_read_sizes_on_empty_header_raises_dataerr
+    # Bug hunt: empty/comment-only file returns [] instead of raising an error.
+    io = StringIO.new("# only comments\n")
+    assert_raise(RuntimeError) { Mani::Network.read_sizes(io) }
+  end
+end

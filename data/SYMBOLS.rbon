@@ -1,0 +1,752 @@
+{
+  aapl: {
+    amount: 0,
+    name: "Apple",
+    update?: false
+  },
+  abbv: {
+    amount: 0,
+    name: "AbbVie",
+    update?: false
+  },
+  abt: {
+    amount: 0,
+    name: "Abbott Laboratories",
+    update?: false
+  },
+  aci: {
+    amount: 0,
+    name: "Albertsons",
+    update?: false
+  },
+  acn: {
+    amount: 0,
+    name: "Accenture",
+    update?: false
+  },
+  adbe: {
+    amount: 0,
+    name: "Adobe",
+    update?: false
+  },
+  aep: {
+    amount: 0,
+    name: "American Electric Power",
+    update?: false
+  },
+  ahh: {
+    amount: 0,
+    name: "Armada Hoffler Properties",
+    update?: false
+  },
+  amat: {
+    amount: 0,
+    name: "Applied Materials",
+    update?: false
+  },
+  amd: {
+    amount: 0,
+    name: "Advanced Micro Devices",
+    update?: false
+  },
+  amzn: {
+    amount: 0,
+    name: "Amazon",
+    update?: true
+  },
+  anet: {
+    amount: 0,
+    name: "Arista Networks",
+    update?: false
+  },
+  apld: {
+    amount: 0,
+    name: "Applied Digital",
+    update?: false
+  },
+  arcc: {
+    amount: 0,
+    name: "Ares Capital",
+    update?: false
+  },
+  arm: {
+    amount: 0,
+    name: "ARM Holdings",
+    update?: false
+  },
+  asml: {
+    amount: 0,
+    name: "ASML Holdings",
+    update?: false
+  },
+  avav: {
+    amount: 0,
+    name: "AeroVironment",
+    update?: false
+  },
+  avgo: {
+    amount: 0,
+    name: "Broadcom",
+    update?: true
+  },
+  axp: {
+    amount: 0,
+    name: "American Express",
+    update?: false
+  },
+  ba: {
+    amount: 0,
+    name: "Boeing",
+    update?: false
+  },
+  baba: {
+    amount: 0,
+    name: "Alibaba",
+    update?: false
+  },
+  bac: {
+    amount: 0,
+    name: "Bank of America",
+    update?: true
+  },
+  bchusd: {
+    amount: 0,
+    name: "Bitcoin Cash",
+    update?: true
+  },
+  blk: {
+    amount: 0,
+    name: "BlackRock(world largest asset manager)",
+    update?: false
+  },
+  bnd: {
+    amount: 0,
+    name: "Bond Market",
+    update?: true
+  },
+  bro: {
+    amount: 0,
+    name: "Brown & Brown",
+    update?: false
+  },
+  btcusd: {
+    amount: 0,
+    name: "Bitcoin",
+    update?: true
+  },
+  bx: {
+    amount: 0,
+    name: "Blackstone",
+    update?: false
+  },
+  c: {
+    amount: 0,
+    name: "Citigroup",
+    update?: true
+  },
+  cat: {
+    amount: 0,
+    name: "Caterpillar",
+    update?: false
+  },
+  cci: {
+    amount: 0,
+    name: "Crown Castle",
+    update?: true
+  },
+  clx: {
+    amount: 0,
+    name: "Clorox",
+    update?: true
+  },
+  cme: {
+    amount: 0,
+    name: "CME Group",
+    update?: false
+  },
+  cof: {
+    amount: 0,
+    name: "Capital One Financial",
+    update?: false
+  },
+  cost: {
+    amount: 0,
+    name: "Costco Wholesale",
+    update?: false
+  },
+  csco: {
+    amount: 0,
+    name: "Cisco Systems",
+    update?: false
+  },
+  csw: {
+    amount: 0,
+    name: "CSW Industrials",
+    update?: false
+  },
+  ctas: {
+    amount: 0,
+    name: "Cintas",
+    update?: false
+  },
+  cvx: {
+    amount: 0,
+    name: "Chevron",
+    update?: true
+  },
+  dal: {
+    amount: 0,
+    name: "Delta Air Lines",
+    update?: true
+  },
+  dash: {
+    amount: 0,
+    name: "DoorDash",
+    update?: false
+  },
+  dd: {
+    amount: 0,
+    name: "DuPont de Nemours",
+    update?: false
+  },
+  dhi: {
+    amount: 0,
+    name: "D.R. Horton",
+    update?: false
+  },
+  dis: {
+    amount: 0,
+    name: "Disney",
+    update?: true
+  },
+  dpz: {
+    amount: 0,
+    name: "Domino's Pizza",
+    update?: false
+  },
+  duk: {
+    amount: 0,
+    name: "Duke Energy",
+    update?: false
+  },
+  dvn: {
+    amount: 0,
+    name: "Devon Energy",
+    update?: false
+  },
+  epd: {
+    amount: 0,
+    name: "Enterprise Products Partners",
+    update?: false
+  },
+  et: {
+    amount: 0,
+    name: "Energy Transfer",
+    update?: false
+  },
+  fast: {
+    amount: 0,
+    name: "Fastenal",
+    update?: false
+  },
+  fix: {
+    amount: 0,
+    name: "Comfort Systems USA",
+    update?: false
+  },
+  gap: {
+    amount: 0,
+    name: "The Gap",
+    update?: false
+  },
+  ge: {
+    amount: 0,
+    name: "GE Aerospace",
+    update?: false
+  },
+  gis: {
+    amount: 0,
+    name: "General Mills",
+    update?: true
+  },
+  gld: {
+    amount: 0,
+    name: "Gold",
+    update?: true
+  },
+  gnrc: {
+    amount: 0,
+    name: "Generac",
+    update?: false
+  },
+  goog: {
+    amount: 0,
+    name: "Alphabet(Google)",
+    update?: true
+  },
+  gs: {
+    amount: 0,
+    name: "Goldman Sachs",
+    update?: true
+  },
+  gsk: {
+    amount: 0,
+    name: "Glaxo Smith Kline",
+    update?: false
+  },
+  hd: {
+    amount: 0,
+    name: "Home Depot",
+    update?: false
+  },
+  hln: {
+    amount: 0,
+    name: "Haleon",
+    update?: true
+  },
+  hsy: {
+    amount: 0,
+    name: "The Hershey Company",
+    update?: false
+  },
+  intc: {
+    amount: 0,
+    name: "Intel",
+    update?: false
+  },
+  intu: {
+    amount: 0,
+    name: "Intuit",
+    update?: false
+  },
+  ionq: {
+    amount: 0,
+    name: "IonQ",
+    update?: false
+  },
+  jbht: {
+    amount: 0,
+    name: "J.B. Hunt Transport Services",
+    update?: false
+  },
+  jnj: {
+    amount: 0,
+    name: "Johnson & Johnson",
+    update?: true
+  },
+  jpm: {
+    amount: 0,
+    name: "J.P. Morgan / Chase",
+    update?: false
+  },
+  khc: {
+    amount: 0,
+    name: "Kraft Heinz",
+    update?: true
+  },
+  klac: {
+    amount: 0,
+    name: "KLAC",
+    update?: false
+  },
+  kmb: {
+    amount: 0,
+    name: "Kimberly-Clark",
+    update?: false
+  },
+  ko: {
+    amount: 0,
+    name: "Coca-Cola",
+    update?: true
+  },
+  levi: {
+    amount: 0,
+    name: "Levi Strauss",
+    update?: true
+  },
+  lly: {
+    amount: 0,
+    name: "Eli Lilly",
+    update?: true
+  },
+  lmt: {
+    amount: 0,
+    name: "Lockheed Martin",
+    update?: true
+  },
+  lnt: {
+    amount: 0,
+    name: "Alliant Energy",
+    update?: false
+  },
+  low: {
+    amount: 0,
+    name: "Lowe's",
+    update?: false
+  },
+  lrcx: {
+    amount: 0,
+    name: "Lam Research",
+    update?: false
+  },
+  luv: {
+    amount: 0,
+    name: "Southwest Airlines",
+    update?: false
+  },
+  ma: {
+    amount: 0,
+    name: "Mastercard",
+    update?: false
+  },
+  main: {
+    amount: 0,
+    name: "Main Street",
+    update?: false
+  },
+  mcd: {
+    amount: 0,
+    name: "McDonald's",
+    update?: false
+  },
+  mdlz: {
+    amount: 0,
+    name: "Mondelez International",
+    update?: false
+  },
+  mdt: {
+    amount: 0,
+    name: "Medtronic",
+    update?: false
+  },
+  meta: {
+    amount: 0,
+    name: "Meta(Quest)",
+    update?: true
+  },
+  mkc: {
+    amount: 0,
+    name: "McCormick",
+    update?: true
+  },
+  mmm: {
+    amount: 0,
+    name: "3M",
+    update?: false
+  },
+  ms: {
+    amount: 0,
+    name: "Morgan Stanley",
+    update?: true
+  },
+  msft: {
+    amount: 0,
+    name: "Microsoft",
+    update?: true
+  },
+  mu: {
+    amount: 0,
+    name: "Micron Technology",
+    update?: true
+  },
+  nee: {
+    amount: 0,
+    name: "NextEra Energy",
+    update?: false
+  },
+  nflx: {
+    amount: 0,
+    name: "Netflix",
+    update?: false
+  },
+  nke: {
+    amount: 0,
+    name: "Nike",
+    update?: false
+  },
+  nvda: {
+    amount: 0,
+    name: "NVIDIA(GPUs)",
+    update?: true
+  },
+  nvo: {
+    amount: 0,
+    name: "Novo Nordisk",
+    update?: true
+  },
+  orcl: {
+    amount: 0,
+    name: "Oracle",
+    update?: false
+  },
+  otis: {
+    amount: 0,
+    name: "Otis",
+    update?: false
+  },
+  pbw: {
+    amount: 0,
+    name: "PowerShares Wilderhill Clean Energy",
+    update?: true
+  },
+  pep: {
+    amount: 0,
+    name: "Pepsico",
+    update?: false
+  },
+  pg: {
+    amount: 0,
+    name: "Procter & Gamble",
+    update?: false
+  },
+  pld: {
+    amount: 0,
+    name: "Prologis",
+    update?: false
+  },
+  pltr: {
+    amount: 0,
+    name: "Palantir Technologies",
+    update?: false
+  },
+  pm: {
+    amount: 0,
+    name: "Philip Morris",
+    update?: true
+  },
+  pplt: {
+    amount: 0,
+    name: "Platinum",
+    update?: true
+  },
+  pypl: {
+    amount: 0,
+    name: "PayPal",
+    update?: false
+  },
+  qcom: {
+    amount: 0,
+    name: "Qualcomm",
+    update?: false
+  },
+  qqq: {
+    amount: 0,
+    name: "Invesco QQQ Trust, Series 1",
+    update?: true
+  },
+  r: {
+    amount: 0,
+    name: "Ryder System",
+    update?: false
+  },
+  race: {
+    amount: 0,
+    name: "Ferrari",
+    update?: false
+  },
+  rf: {
+    amount: 0,
+    name: "Regions Financial",
+    update?: false
+  },
+  sbux: {
+    amount: 0,
+    name: "Starbucks(Coffee Shops)",
+    update?: false
+  },
+  schd: {
+    amount: 0,
+    name: "Schwab US Dividend Equity ETF",
+    update?: true
+  },
+  schg: {
+    amount: 0,
+    name: "Schwab US Large-Cap Growth ETF",
+    update?: false
+  },
+  schw: {
+    amount: 0,
+    name: "Charles Schwab",
+    update?: true
+  },
+  sfm: {
+    amount: 0,
+    name: "Sprouts Farmers Market",
+    update?: false
+  },
+  shop: {
+    amount: 0,
+    name: "Shopify",
+    update?: false
+  },
+  shw: {
+    amount: 0,
+    name: "Sherwin-Williams",
+    update?: false
+  },
+  siri: {
+    amount: 0,
+    name: "SiriusXM",
+    update?: true
+  },
+  slv: {
+    amount: 0,
+    name: "Silver",
+    update?: true
+  },
+  spcx: {
+    amount: 0,
+    name: "Space Exploration",
+    update?: false
+  },
+  spmo: {
+    amount: 0,
+    name: "Invesco S&P 500 Momentum ETF",
+    update?: false
+  },
+  spy: {
+    amount: 0,
+    name: "S&P 500",
+    update?: true
+  },
+  stx: {
+    amount: 0,
+    name: "Seagate Technologies",
+    update?: true
+  },
+  stz: {
+    amount: 0,
+    name: "Constellation Brands",
+    update?: true
+  },
+  swk: {
+    amount: 0,
+    name: "Stanley Black & Decker",
+    update?: true
+  },
+  t: {
+    amount: 0,
+    name: "AT&T",
+    update?: false
+  },
+  tap: {
+    amount: 0,
+    name: "Molson Coors Beverage",
+    update?: true
+  },
+  tdy: {
+    amount: 0,
+    name: "Teledyne Technologies",
+    update?: false
+  },
+  tgt: {
+    amount: 0,
+    name: "Target",
+    update?: false
+  },
+  trow: {
+    amount: 0,
+    name: "T. Rowe Price Group",
+    update?: false
+  },
+  tsm: {
+    amount: 0,
+    name: "Taiwan Semiconductor Manufacturing Co.",
+    update?: true
+  },
+  tt: {
+    amount: 0,
+    name: "Trane Technologies plc",
+    update?: false
+  },
+  txn: {
+    amount: 0,
+    name: "Texas Instruments",
+    update?: false
+  },
+  txrh: {
+    amount: 0,
+    name: "Texas Roadhouse",
+    update?: false
+  },
+  ual: {
+    amount: 0,
+    name: "United Airlines",
+    update?: false
+  },
+  unh: {
+    amount: 0,
+    name: "United Health Group",
+    update?: false
+  },
+  ups: {
+    amount: 0,
+    name: "United Parcel",
+    update?: false
+  },
+  usb: {
+    amount: 0,
+    name: "U.S. Bancorp",
+    update?: true
+  },
+  v: {
+    amount: 0,
+    name: "Visa",
+    update?: true
+  },
+  vale: {
+    amount: 0,
+    name: "Vale S.A.",
+    update?: false
+  },
+  vfc: {
+    amount: 0,
+    name: "V.F. Corporation(Dickies)",
+    update?: true
+  },
+  vz: {
+    amount: 0,
+    name: "Verizon Communications",
+    update?: false
+  },
+  wdc: {
+    amount: 0,
+    name: "Western Digital",
+    update?: false
+  },
+  wfc: {
+    amount: 0,
+    name: "Wells Fargo",
+    update?: true
+  },
+  wm: {
+    amount: 0,
+    name: "Waste Management",
+    update?: false
+  },
+  wmb: {
+    amount: 0,
+    name: "Williams Companies",
+    update?: false
+  },
+  wmt: {
+    amount: 0,
+    name: "Walmart",
+    update?: true
+  },
+  wso: {
+    amount: 0,
+    name: "Watsco",
+    update?: false
+  },
+  yum: {
+    amount: 0,
+    name: "Yum! Brands",
+    update?: true
+  },
+  zts: {
+    amount: 0,
+    name: "Zoetis",
+    update?: false
+  }
+}
