@@ -14,17 +14,16 @@
 . ftr VB CB
 . ftr VBI CBI
 .\}
-.TH "" "" "" "" ""
+.TH "MANI" "1" "December 2026" "mani 0.0.261201" "User Commands"
 .hy
-.SH mani
-.SS NAME
+.SH NAME
 .PP
 mani \[en] personal market data, neural-network forecasting, and
 portfolio CLI
-.SS SYNOPSIS
+.SH SYNOPSIS
 .PP
 \f[V]mani [<task> [<args>+]] [:options+]\f[R]
-.SS DESCRIPTION
+.SH DESCRIPTION
 .PP
 \f[B]Mani\f[R] is a Ruby command-line tool for personal stock and
 cryptocurrency market analysis.
@@ -35,7 +34,7 @@ high/low forecasts and directional error bands, screens buy/sell
 signals, plots charts via \f[V]gnuplot\f[R], tracks portfolio valuation
 and risk-adjusted sizing, and maintains the binary training-pairs
 database and ranked FFN leaderboard.
-.SS TASKS
+.SH TASKS
 .SS Data & Forecast Pipeline
 .IP \[bu] 2
 \f[V]daily [--force] [--limit=INTEGER]\f[R] Runs the full daily update
@@ -170,7 +169,7 @@ evaluates SSE and promotes the candidate into the top 36 (dropping
 optionally filtered by pattern or formatted via \f[V]--format\f[R].
 .IP \[bu] 2
 \f[V]help [<task>+]\f[R] Displays task-specific usage and options.
-.SS OPTIONS
+.SH OPTIONS
 .IP \[bu] 2
 \f[V]-h\f[R], \f[V]--help\f[R]: Show CLI usage summary.
 .IP \[bu] 2
@@ -223,7 +222,7 @@ in \f[V]plot\f[R].
 .IP \[bu] 2
 \f[V]--years=INTEGER\f[R]: Lookback window in years for \f[V]stats\f[R]
 and \f[V]portfolio\f[R].
-.SS ENVIRONMENT
+.SH ENVIRONMENT
 .IP \[bu] 2
 \f[V]MANI_CACHE\f[R]: Explicit path to cache directory (highest
 priority).
@@ -239,7 +238,7 @@ priority).
 \f[V]\[ti]/.config\f[R]).
 .IP \[bu] 2
 \f[V]NO_COLOR\f[R]: When non-empty, disables ANSI color output.
-.SS FILES
+.SH FILES
 .IP \[bu] 2
 \f[V]\[ti]/.config/mani/SYMBOLS.rbon\f[R]: User symbol registry and
 portfolio holdings (bootstrapped from \f[V]data/SYMBOLS.rbon\f[R] on
@@ -267,7 +266,7 @@ training-pairs store and 32-byte SHA-256 deduplication index
 .IP \[bu] 2
 \f[V]\[ti]/.cache/mani/.SSE.lock\f[R]: Kernel \f[V]flock\f[R] file
 serializing \f[V]mani sse\f[R] runs.
-.SS EXIT STATUS
+.SH EXIT STATUS
 .IP \[bu] 2
 \f[V]0\f[R]: Success.
 .IP \[bu] 2
@@ -282,7 +281,7 @@ FFN header/checksum, or invalid numeric data.
 .IP \[bu] 2
 \f[V]70\f[R]: Operational stop (\f[V]STOP:\f[R]) \[en] failed sub-step,
 stale leaderboard, or git failure.
-.SS EXAMPLES
+.SH EXAMPLES
 .IP
 .nf
 \f[C]
@@ -295,6 +294,6 @@ $ mani sse --all
 $ mani sse tmp/candidate.ffn
 \f[R]
 .fi
-.SS SEE ALSO
+.SH SEE ALSO
 .PP
 \f[V]ruby\f[R](1), \f[V]gnuplot\f[R](1), \f[V]git\f[R](1)
