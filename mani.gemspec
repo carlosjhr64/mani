@@ -107,8 +107,6 @@ Gem::Specification.new do |s|
     lib/mani/tasks/toggle.rb
     lib/mani/usage.rb
     lib/mani/usage_error.rb
-    lib/mani/utilities.rb
-    lib/mani/utilities_refinements.rb
     man/mani.1
     man/mani.md
     pkg/README.md
@@ -121,13 +119,6 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency 'neuronet', '~> 9.0', '>= 9.0.251116'
   s.add_runtime_dependency 'rbon', '~> 0.2', '>= 0.2.221217'
   s.add_runtime_dependency 'web_api', '~> 2.0', '>= 2.0.221220'
-  s.requirements << 'apt-get: 2.6'
-  s.requirements << 'dpkg-query: 1.21'
-  s.requirements << 'fish: 4.9'
   s.requirements << 'gnuplot: 5.4'
-  s.requirements << 'rbenv: 1.3'
   s.required_ruby_version = '~> 4.0', '>= 4.0.0'
-  s.requirements << 'sudo: 1.9'
-  s.requirements << 'tput: 6.4'
-  s.requirements << 'uname: 9.1'
 end
