@@ -5,7 +5,6 @@ module Mani
   # Tasks class manages the tasks available in the Mani framework.
   class Tasks
     using ManiRefinements
-    include Sysexits
 
     def initialize
       @tasks = (Dir.glob("#{CUSTOM}/*.rb") + Dir.glob("#{__dir__}/tasks/*.rb"))
