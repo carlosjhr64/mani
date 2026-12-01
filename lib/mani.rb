@@ -34,8 +34,6 @@ module Mani
   CUSTOM = '.mani'
   autoload :Run,       File.join(__dir__, 'mani/run')
   autoload :Sysexits,  File.join(__dir__, 'mani/sysexits')
-  autoload :Utilities, File.join(__dir__, 'mani/utilities')
-  # autoload 'mani/mani_refinements'
   autoload :ManiRefinements,
            File.join(__dir__, 'mani/mani_refinements')
 
