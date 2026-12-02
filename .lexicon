@@ -380,7 +380,6 @@ float
 flock
 floor
 flush
-fmt
 for
 force
 foreach
@@ -653,7 +652,6 @@ report_success
 require
 require_relative
 resampleFreq
-resolve_format
 response
 result
 reverse
