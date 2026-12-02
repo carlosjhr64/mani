@@ -9,6 +9,8 @@ exclude:
 - test/**/*
 - vendor/**/*
 - ".bundle/**/*"
+- cache/**/*
+- tmp/**/*
 require: []
 domains: []
 reporters:

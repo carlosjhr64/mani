@@ -1,7 +1,7 @@
 Gem::Specification.new do |s|
   ## INFO ##
   s.name     = 'mani'
-  s.version  = '0.0.261201'
+  s.version  = '0.0.261202'
   s.homepage = 'https://github.com/carlosjhr64/mani'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'

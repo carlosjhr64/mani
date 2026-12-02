@@ -42,7 +42,7 @@ module Mani
     def run
       return dispatch_no_task unless (name = @options.task)
 
-      task = @tasks.find(name)
+      @options.to_h.store('task', task = @tasks.find(name))
       # The 'list:' prefix tells UsageError to prepend Help[:list] usage.
       raise UsageError, "list: No tasks matched '#{name}'" unless task
 
