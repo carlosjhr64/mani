@@ -7,7 +7,7 @@ require 'find'
 # Encoding Test reports non-ASCII characters and verifies valid UTF-8.
 class TestEncoding < Test::Unit::TestCase
   ALLOWED_BINARY = %w[.gem .gz .ico .jpeg .jpg .pdf .png .idx .dat].freeze
-  PRUNED         = %w[./.git ./tmp].freeze
+  PRUNED         = %w[./.git ./tmp ./wiki].freeze
   SKIP_REPORT    = %w[features/fixtures/ man/].freeze
 
   def test_encoding

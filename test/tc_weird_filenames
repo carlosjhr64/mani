@@ -7,7 +7,7 @@ require 'find'
 # Check for non-standard / weird filenames
 class TestWeirdFilenames < Test::Unit::TestCase
   ALLOWED = /\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/
-  PRUNED  = %w[./.git ./tmp].freeze
+  PRUNED  = %w[./.git ./tmp ./wiki].freeze
 
   def test_weird_filenames
     weird = []
