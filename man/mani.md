@@ -130,6 +130,15 @@ maintains the binary training-pairs database and ranked FFN leaderboard.
     candidate hash is already ranked, otherwise evaluates SSE and promotes the
     candidate into the top 36 (dropping `#37`) and commits `data/FFN/`.
 
+- `training <tries> <fraction> <learning>`
+  Continuously trains blank `Neuronet::MLP` networks (`76-152-2` with
+  `NoisyMiddleNeuron`) on shuffled subsets of `data/PAIRS.dat`, evaluating each
+  exported cycle synchronously via `mani sse`. Resets to a fresh network on
+  promotion or after `<tries>` unsuccessful cycles; press `Ctrl-C` to stop.
+  - `<tries>`: positive integer (`>= 1`).
+  - `<fraction>`: decimal in `[0.1, 1.0]` of pairs trained per cycle.
+  - `<learning>`: positive decimal multiplier on `expected_nju`.
+
 ### Built-in Tasks
 
 - `list [<match>+] [--format=WORD]`
@@ -212,6 +221,7 @@ $ mani plot spy --ticks=60 --levels=550,600
 $ mani pairs --all
 $ mani sse --all
 $ mani sse tmp/candidate.ffn
+$ mani training 5 0.25 1.0
 ```
 
 ## SEE ALSO

@@ -1,0 +1,160 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'tmpdir'
+require_relative 'test_helper'
+require_relative '../lib/mani'
+require_relative '../lib/mani/help'
+require_relative '../lib/mani/usage_error'
+require_relative '../lib/mani/usage'
+require_relative '../lib/mani/autoloads/network'
+require_relative '../lib/mani/autoloads/pairs'
+require_relative '../.mani/training'
+
+# Minimal option stub compatible with Mani::Usage.
+class FakeTrainingOptions
+  attr_reader :args, :task
+
+  def initialize(args, flags = {})
+    @args  = args
+    @flags = flags
+    @task  = 'training'
+  end
+
+  def to_h = { 'task' => @task, 'args' => @args }.merge(@flags)
+end
+
+# Unit tests for TrainingConfig and TrainingSupport.
+class TestTrainingConfig < Test::Unit::TestCase
+  include TestModule
+
+  Config  = Mani.const_get(:TrainingConfig)
+  Support = Mani.const_get(:TrainingSupport)
+
+  def parse(args, flags = {})
+    Config.parse(FakeTrainingOptions.new(args, flags), Mani::Tasks::TRAINING_MSG)
+  end
+
+  def test_parse_valid_arguments
+    c1 = parse(%w[5 0.1 1.0])
+    assert_equal [5, 0.1, 1.0], [c1.tries, c1.fraction, c1.learning]
+
+    c2 = parse(%w[10 1 2])
+    assert_equal [10, 1.0, 2.0], [c2.tries, c2.fraction, c2.learning]
+  end
+
+  def test_parse_rejects_invalid_arguments
+    bad = [
+      %w[5 0.5], %w[5 0.5 1.0 extra], %w[0 0.5 1.0], %w[-1 0.5 1.0],
+      %w[3 0.09 1.0], %w[3 0.0 1.0], %w[3 1.1 1.0],
+      %w[3 0.5 0], %w[3 0.5 0.0], %w[3 0.5 -1]
+    ]
+    bad.each { assert_raise(Mani::UsageError) { parse(it) } }
+    assert_raise(Mani::UsageError) { parse(%w[3 0.5 1.0], 'force' => true) }
+  end
+
+  def test_blank_network_architecture
+    mlp = Support.blank_network
+    assert_instance_of Neuronet::MLP, mlp
+    assert_equal [76, 152, 2],
+                 [mlp.input_layer.size, mlp.middle_layer.size,
+                  mlp.output_layer.size]
+    assert_instance_of Neuronet::NoisyMiddleNeuron, mlp.middle_layer[0]
+  end
+
+  def test_promoted_check
+    Dir.mktmpdir do |dir|
+      board = File.join(dir, 'MANI-SSE-ALL.txt')
+      assert_false Support.promoted?('0123456789abcdef', board)
+
+      File.write(board, "# pairs: 10\n# -deadbeef00000000.\n" \
+                        "01-0123456789abcdef.ffn 123.4\n")
+      assert_true Support.promoted?('0123456789abcdef', board)
+      assert_false Support.promoted?('deadbeef00000000', board)
+    end
+  end
+end
+
+# Unit tests for Mani::Tasks::Training.
+class TestTrainingRunner < Test::Unit::TestCase
+  include TestModule
+
+  Config  = Mani.const_get(:TrainingConfig)
+  Support = Mani.const_get(:TrainingSupport)
+  Env     = Mani.const_get(:TrainingEnv)
+  Runner  = Mani::Tasks.const_get(:Training)
+
+  def make_pair(seed)
+    [Array.new(76) { seed + (it * 0.001) }, [seed * 0.1, -seed * 0.1]]
+  end
+
+  def with_env(pairs_count: 10, &block)
+    Dir.mktmpdir do |dir|
+      vp = File.join(dir, 'PAIRS.dat')
+      ip = File.join(dir, 'PAIRS.idx')
+      Mani::Pairs.open(values_path: vp, index_path: ip) do |store|
+        store.append((1..pairs_count).map { make_pair(it.to_f) })
+        block.call(dir, store)
+      end
+    end
+  end
+
+  def build_runner(dir, store, tries: 3, fraction: 0.5, &eval_fn)
+    cfg = Config.new(tries:, fraction:, learning: 1.0)
+    env = Env.new(export_path: File.join(dir, 'cand.ffn'),
+                  board_path: File.join(dir, 'MANI-SSE-ALL.txt'),
+                  evaluator: eval_fn, pairs: store)
+    Runner.new(cfg, env)
+  end
+
+  def test_exhausted_network
+    with_env(pairs_count: 10) do |dir, store|
+      calls = 0
+      runner = build_runner(dir, store, tries: 2, fraction: 0.5) do |path|
+        calls += 1
+        assert_true File.file?(path)
+        true
+      end
+      assert_equal :exhausted, runner.run_network
+      assert_equal 2, calls
+    end
+  end
+
+  def test_promoted_resets_early
+    with_env(pairs_count: 10) do |dir, store|
+      board = File.join(dir, 'MANI-SSE-ALL.txt')
+      calls = 0
+      runner = build_runner(dir, store, tries: 4, fraction: 0.2) do |path|
+        promote_on(board, path) if (calls += 1) == 2
+        true
+      end
+      assert_equal :promoted, runner.run_network
+      assert_equal 2, calls
+    end
+  end
+
+  def test_evaluator_failure
+    with_env(pairs_count: 10) do |dir, store|
+      runner = build_runner(dir, store, tries: 1, fraction: 0.2) { false }
+      assert_raise(RuntimeError) { runner.run_network }
+    end
+  end
+
+  def test_empty_store_raises_noinput
+    with_env(pairs_count: 0) do |dir, store|
+      runner = build_runner(dir, store, tries: 1, fraction: 0.5) { true }
+      err = assert_raise(RuntimeError) do
+        runner.train_cycle(Support.blank_network)
+      end
+      assert_include err.message, 'NOINPUT:'
+    end
+  end
+
+  private
+
+  # :reek:UtilityFunction
+  def promote_on(board, path)
+    hash = Mani::Network.digest(path)
+    File.write(board, "# pairs: 10\n01-#{hash}.ffn 50.0\n")
+  end
+end
