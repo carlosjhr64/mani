@@ -5,7 +5,7 @@ Gem::Specification.new do |s|
   s.homepage = 'https://github.com/carlosjhr64/mani'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
-  s.date     = '2026-12-01'
+  s.date     = '2026-12-17'
   s.licenses = ['MIT']
   ## DESCRIPTION ##
   s.summary  = <<~SUMMARY
@@ -114,8 +114,8 @@ Gem::Specification.new do |s|
   s.executables << 'mani'
   ## REQUIREMENTS ##
   s.add_runtime_dependency 'colorize', '~> 1.1', '>= 1.1.0'
-  s.add_runtime_dependency 'csv', '~> 3.3', '>= 3.3.5'
-  s.add_runtime_dependency 'help_parser', '~> 9.0', '>= 9.0.240926'
+  s.add_runtime_dependency 'csv', '~> 3.3', '>= 3.3.7'
+  s.add_runtime_dependency 'help_parser', '~> 10.0', '>= 10.0.261206'
   s.add_runtime_dependency 'neuronet', '~> 9.0', '>= 9.0.251116'
   s.add_runtime_dependency 'rbon', '~> 0.2', '>= 0.2.221217'
   s.add_runtime_dependency 'web_api', '~> 2.0', '>= 2.0.221220'

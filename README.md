@@ -42,6 +42,8 @@ $ mani list #>>
   mani  pairs  [<symbol>] [--all]
 # Ffn sum of squared errors and maintenance:
   mani  sse  <number|path|--all>
+# Train neural networks:
+  mani  training  <tries> <fraction> <learning>
 # Add symbol to symbols.rbon:
   mani  add  <symbol> [<name>]
 # Increment symbol holding:
