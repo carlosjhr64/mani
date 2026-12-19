@@ -93,6 +93,7 @@ GEM
       irb (>= 1.7, < 2.0)
       paint (>= 0.9, < 3.0)
       unicode-display_width (>= 2.5)
+    ffi (1.17.4)
     ffi (1.17.4-x86_64-linux-gnu)
     fuzzy-string-match (1.0.1)
       RubyInline (>= 3.8.6)
@@ -147,10 +148,11 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
+    prism (2.3.0)
     prism (2.3.0-x86_64-linux-gnu)
     racc (1.8.1)
     rainbow (3.1.1)
-    rbon (0.2.221217)
+    rbon (2.0.261219)
     rbs (4.3.0)
       logger
       prism (>= 1.6.0)
@@ -231,4 +233,4 @@ DEPENDENCIES
   web_api
 
 BUNDLED WITH
-  4.0.23
+  4.1.2

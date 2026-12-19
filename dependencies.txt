@@ -3,18 +3,20 @@ colorize     1.1.0
 csv          3.3.7
 help_parser  10.0.261206
 neuronet     9.0.251116
-rbon         0.2.221217
+rbon         2.0.261219
 web_api      2.0.221220
 ## development ##
 colora       2.0.261215
 colorize     1.1.0
 cucumber     12.0.1
 irbtools     4.2.0
+neovim       0.10.0
 parser       3.3.14
 reek         6.6.0
 ripper-tags  1.0.2
 rubocop      1.93.0
 test-unit    3.8.0
+wile         0.10.261215
 ## system-run ##
 gnuplot      5.4
 ruby         4.0
@@ -32,4 +34,4 @@ rubocop      1.93
 ruby         4.0
 ruby-parse   3.3
 tmux         3.3
-wile         0.9
+wile         0.10
