@@ -1,6 +1,6 @@
 # Mani
 
-* [VERSION 0.0.261219](https://github.com/carlosjhr64/mani/releases)
+* [VERSION 0.0.261222](https://github.com/carlosjhr64/mani/releases)
 * [github](https://www.github.com/carlosjhr64/mani)
 
 ![$SPY plot](img/spy.png)

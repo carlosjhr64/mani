@@ -24,7 +24,7 @@ String.disable_colorization = true unless $stdout.tty? &&
 # The Mani module is the main namespace for the Mani application.
 module Mani
   ROOT = File.expand_path('..', __dir__)
-  VERSION = '0.0.261219' # Must match .version
+  VERSION = '0.0.261222' # Must match .version
   CUSTOM = '.mani'
   autoload :Run,       File.join(__dir__, 'mani/run')
   autoload :Sysexits,  File.join(__dir__, 'mani/sysexits')

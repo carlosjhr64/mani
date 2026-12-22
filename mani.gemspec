@@ -1,11 +1,11 @@
 Gem::Specification.new do |s|
   ## INFO ##
   s.name     = 'mani'
-  s.version  = '0.0.261219'
+  s.version  = '0.0.261222'
   s.homepage = 'https://github.com/carlosjhr64/mani'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
-  s.date     = '2026-12-19'
+  s.date     = '2026-12-22'
   s.licenses = ['MIT']
   ## DESCRIPTION ##
   s.summary  = <<~SUMMARY
@@ -114,11 +114,11 @@ Gem::Specification.new do |s|
   s.executables << 'mani'
   ## REQUIREMENTS ##
   s.add_runtime_dependency 'colorize', '~> 1.1', '>= 1.1.0'
-  s.add_runtime_dependency 'csv', '~> 3.3', '>= 3.3.7'
+  s.add_runtime_dependency 'csv', '~> 3.3', '>= 3.3.8'
   s.add_runtime_dependency 'help_parser', '~> 10.0', '>= 10.0.261206'
   s.add_runtime_dependency 'neuronet', '~> 9.0', '>= 9.0.251116'
   s.add_runtime_dependency 'rbon', '~> 2.0', '>= 2.0.261219'
-  s.add_runtime_dependency 'web_api', '~> 2.0', '>= 2.0.221220'
+  s.add_runtime_dependency 'web_api', '~> 3.0', '>= 3.0.261222'
   s.requirements << 'gnuplot: 5.4'
   s.required_ruby_version = '~> 4.0', '>= 4.0.0'
 end
