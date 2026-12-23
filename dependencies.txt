@@ -16,7 +16,7 @@ reek         6.6.0
 ripper-tags  1.0.2
 rubocop      1.93.0
 test-unit    3.8.0
-wile         0.10.261215
+wile         0.10.261223
 ## system-run ##
 gnuplot      5.4
 ruby         4.0

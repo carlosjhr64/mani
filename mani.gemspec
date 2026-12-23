@@ -1,11 +1,11 @@
 Gem::Specification.new do |s|
   ## INFO ##
   s.name     = 'mani'
-  s.version  = '0.0.261222'
+  s.version  = '0.0.261223'
   s.homepage = 'https://github.com/carlosjhr64/mani'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
-  s.date     = '2026-12-22'
+  s.date     = '2026-12-23'
   s.licenses = ['MIT']
   ## DESCRIPTION ##
   s.summary  = <<~SUMMARY
