@@ -1,8 +1,8 @@
 ## runtime ##
 colorize     1.1.0
-csv          3.3.8
+csv          3.4.0
 help_parser  10.0.261206
-neuronet     9.0.251116
+neuronet     9.1.261226
 rbon         2.0.261219
 web_api      3.0.261222
 ## development ##
