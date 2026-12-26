@@ -109,7 +109,6 @@ Gem::Specification.new do |s|
     lib/mani/usage_error.rb
     man/mani.1
     man/mani.md
-    pkg/README.md
   ]
   s.executables << 'mani'
   ## REQUIREMENTS ##

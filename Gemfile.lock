@@ -137,11 +137,11 @@ GEM
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     multi_test (2.0.0)
-    neuronet (9.1.261226)
-    nokogiri (1.19.8)
+    neuronet (9.0.251116)
+    nokogiri (1.20.0)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
-    nokogiri (1.19.8-x86_64-linux-gnu)
+    nokogiri (1.20.0-x86_64-linux-gnu)
       racc (~> 1.4)
     object_shadow (1.1.2)
     os (1.1.4)
@@ -218,7 +218,7 @@ GEM
       nokogiri (~> 1.19, >= 1.19.7)
     wirb (3.0.0)
       paint (>= 0.9, < 4.0)
-    yard (0.9.47)
+    yard (0.9.49)
     zeitwerk (2.8.3)
 
 PLATFORMS
@@ -241,4 +241,4 @@ DEPENDENCIES
   web_api
 
 BUNDLED WITH
-  4.1.2
+  4.1.4
